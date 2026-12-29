@@ -1,0 +1,5 @@
+onnx-typescript
+
+The model bindings and operator schema tables are derived from ONNX 1.24.0
+(https://github.com/onnx/onnx/tree/v1.24.0), licensed under Apache 2.0.
+The reference schema is distributed with its original license notice.

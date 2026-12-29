@@ -1,0 +1,33 @@
+{
+  "name": "onnx-typescript",
+  "version": "0.1.0",
+  "description": "Inspect, validate and execute ONNX model graphs in TypeScript.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "keywords": ["onnx", "typescript", "inference", "machine-learning", "protobuf"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./proto": { "types": "./dist/generated/onnx-ml_pb.d.ts", "default": "./dist/generated/onnx-ml_pb.js" },
+    "./package.json": "./package.json"
+  },
+  "bin": { "onnx-ts": "dist/cli.js" },
+  "files": ["dist", "examples", "reference/README.md", "README.md", "FEATURES.md", "LICENSE", "NOTICE"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "demo": "npm run build && node examples/classifier.mjs",
+    "generate:proto": "node scripts/proto.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "buffers-protocol": ">=0.4.0"
+  },
+  "devDependencies": {
+    "@types/node": ">=20",
+    "typescript": ">=5.9"
+  }
+}
