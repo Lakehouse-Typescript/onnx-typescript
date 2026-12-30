@@ -211,3 +211,33 @@ test("Shrink preserves large integer values and thresholds around zero", () => {
   assert.deepEqual(op("Shrink", [ints([-large, 0n, large])], { bias: 1 }), ints([1n - large, 0n, large - 1n]));
   assert.deepEqual(op("Shrink", [f([-2, -0.5, 0, 0.5, 2])], { bias: 0.5 }), f([-1.5, 0, 0, 0, 1.5]));
 });
+
+test("dense projections preserve reduction order over dynamic batches, row biases and scalar tails", () => {
+  for (const type of ["float32", "float64"]) {
+    for (const n of [0, 1, 2, 3, 4, 5, 7, 8, 9, 31]) {
+      for (const k of [0, 1, 7, 16]) {
+        const values = (count, seed) => Array.from({ length: count }, (_, i) => Math.sin(seed + i) * 3.7);
+        const a = new Tensor(type, values(6 * k, 1), [6, k]);
+        const b = new Tensor(type, values(k * n, 2), [k, n]);
+        const bias = new Tensor(type, values(n, 3), [1, n]);
+        const expected = Array.from({ length: 6 * n }, (_, i) => {
+          let sum = 0;
+          for (let j = 0; j < k; j++) sum += a.data[Math.floor(i / n) * k + j] * b.data[j * n + i % n];
+          return sum;
+        });
+        const batched = new Tensor(type, a.data, [2, 3, k]);
+        assert.deepEqual(op("MatMul", [batched, b]), new Tensor(type, expected, [2, 3, n]));
+        const shifted = expected.map((v, i) => -0.5 * v + 0.25 * bias.data[i % n]);
+        assert.deepEqual(op("Gemm", [a, b, bias], { alpha: -0.5, beta: 0.25 }), new Tensor(type, shifted, [6, n]));
+        assert.deepEqual(op("Gemm", [batched, b, bias], { alpha: -0.5, beta: 0.25 }, 29),
+          new Tensor(type, shifted, [2, 3, n]));
+      }
+    }
+  }
+  const x = f([1, 2, 3, 4, 5, 6], [2, 3]);
+  const weights = f([1, 0, 0, 1, 1, 1], [3, 2]);
+  assert.deepEqual(op("Gemm", [x, weights, f([NaN, NaN])], { beta: 0 }), f([4, 5, 10, 11], [2, 2]));
+  assert.deepEqual(op("Gemm", [x, weights, f([2, 7], [2, 1])]), f([6, 7, 17, 18], [2, 2]));
+  assert.throws(() => op("Gemm", [x, weights, f([1, 2, 3])]), /broadcast/);
+  assert.throws(() => op("MatMul", [f([], [20000, 0]), f([], [0, 20000])]), /Output exceeds/);
+});

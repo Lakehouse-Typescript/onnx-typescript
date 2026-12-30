@@ -13,6 +13,8 @@ The library uses the [ONNX 1.24.0 protobuf definitions](https://github.com/onnx/
 
 The CPU session targets tensor inference with standard opsets 7 through 29. `supportedOperators` lists the implemented operator names. The list describes kernel availability. Each kernel has its own supported types, versions and attributes.
 
+For batched dense projections, `MatMul` and `Gemm` use a specialized loop when the inputs are float32 or float64 and share a row-major weight matrix of shape `[K, N]`. It computes up to four output columns together in the original summation order. `Gemm` also supports a shared row bias in this loop. Transposed inputs and other bias layouts use the general kernel.
+
 | Family | Examples |
 | --- | --- |
 | Arithmetic and comparison | Add, Mul, Div, Pow, Where, Equal, Greater, IsNaN |

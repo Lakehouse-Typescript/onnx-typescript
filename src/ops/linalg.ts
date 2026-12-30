@@ -1,5 +1,40 @@
-import { type Tensor } from "../tensor.js";
-import { type Context, type Kernel, broadcast, broadcastIndex, generate, isBig } from "./common.js";
+import { Tensor } from "../tensor.js";
+import { type Context, type Kernel, broadcast, broadcastIndex, generate, isBig, outputSize } from "./common.js";
+
+// One shared weight matrix lets consecutive batches use the same row-major loop.
+// Accumulate four outputs together, keeping the original reduction order in each lane.
+function project(
+  a: Tensor, b: Tensor, bias: Tensor | undefined, dims: number[], k: number, n: number, alpha: number, beta: number,
+): Tensor {
+  const x = a.data as Float32Array | Float64Array, w = b.data as Float32Array | Float64Array;
+  const size = outputSize(dims);
+  const out = a.type === "float32" ? new Float32Array(size) : new Float64Array(size);
+  if (!size) return new Tensor(a.type, out, dims);
+  const c = beta !== 0 && bias ? bias.data as Float32Array | Float64Array : undefined;
+  for (let at = 0, base = 0; at < size; at += n, base += k) {
+    let col = 0;
+    for (; col + 3 < n; col += 4) {
+      let p = 0, q = 0, r = 0, s = 0;
+      for (let j = 0, wi = col; j < k; j++, wi += n) {
+        const v = x[base + j];
+        p += v * w[wi];
+        q += v * w[wi + 1];
+        r += v * w[wi + 2];
+        s += v * w[wi + 3];
+      }
+      out[at + col] = alpha * p + beta * (c ? c[col] : 0);
+      out[at + col + 1] = alpha * q + beta * (c ? c[col + 1] : 0);
+      out[at + col + 2] = alpha * r + beta * (c ? c[col + 2] : 0);
+      out[at + col + 3] = alpha * s + beta * (c ? c[col + 3] : 0);
+    }
+    for (; col < n; col++) {
+      let total = 0;
+      for (let j = 0, wi = col; j < k; j++, wi += n) total += x[base + j] * w[wi];
+      out[at + col] = alpha * total + beta * (c ? c[col] : 0);
+    }
+  }
+  return new Tensor(a.type, out, dims);
+}
 
 function multiply(ctx: Context): Tensor {
   const [a, b, bias] = ctx.matching();
@@ -27,6 +62,10 @@ function multiply(ctx: Context): Tensor {
   if (b.dims.length > 1) dims.push(n);
   const biasIndex = bias && broadcastIndex(bias.dims, dims);
   const alpha = ctx.float("alpha", 1), beta = ctx.float("beta", 1);
+  if (!transA && !transB && b.dims.length === 2 && (a.type === "float32" || a.type === "float64")
+    && (!bias || (bias.size === n && bias.dims.at(-1) === n))) {
+    return project(a, b, bias, dims, k, n, alpha, beta);
+  }
   const aStride = transA ? m : 1, bStride = transB ? 1 : n;
   const wide = isBig(a.type);
   const integral = !a.type.includes("float");
