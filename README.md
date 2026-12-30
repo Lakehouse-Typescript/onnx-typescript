@@ -2,7 +2,7 @@
 
 Inspect, validate and run [ONNX model graphs](https://onnx.ai/onnx/repo-docs/IR.html) in Node.js and browsers. The package includes a TypeScript CPU executor, a Node.js CLI and an adapter for ONNX Runtime.
 
-Node.js 20+ · ES modules · [Features and compatibility](FEATURES.md) · [Apache 2.0](LICENSE)
+Node.js 20+ · ES modules · [Quick start](#try-the-classifier) · [CLI](#inspect-and-validate-a-file) · [Features and compatibility](https://github.com/Lakehouse-Typescript/onnx-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Try the classifier
 
@@ -29,6 +29,10 @@ node dist/cli.js run examples/classifier.onnx examples/feeds.json --fetch logits
 `inspect` prints the graph in evaluation order. Add `--json` for model metadata, operator counts, shapes, attributes and initializer summaries. `validate` returns exit status 0 for a valid graph and 1 for errors. Each diagnostic includes a code, a path and a message.
 
 `run` reads a [JSON object of named tensors](examples/feeds.json). Pass `-` as the feeds path to read from standard input. Use decimal strings for 64-bit integers, including values outside the JavaScript safe integer range. Repeat `--fetch` to read several graph values. For external weights, supply each file explicitly with `--external weights.bin=./weights.bin`.
+
+After `npm run build`, use `node dist/cli.js --help` for options or `node dist/cli.js --version` to check the version. The installed command is `onnx-ts`.
+
+Try `node dist/cli.js inspect examples/classifier.onnx --json` to find the names and shapes of the outputs. Pass a name to `run` with `--fetch` to inspect that value.
 
 ## Use the library
 

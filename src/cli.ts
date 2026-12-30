@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import {
@@ -10,6 +11,13 @@ const usage = `Usage:
   onnx-ts inspect MODEL [--json]
   onnx-ts validate MODEL [--json]
   onnx-ts run MODEL [FEEDS.json] [--fetch NAME] [--external LOCATION=FILE]
+
+Options:
+  -h, --help  Show this help
+  --version   Print the package version
+
+Example:
+  onnx-ts run examples/classifier.onnx examples/feeds.json --fetch logits
 
 MODEL accepts .onnx, .json and .pbtxt. Use - to read feeds from stdin.
 Repeat --fetch for intermediate values or --external for separate weight files.
@@ -44,6 +52,11 @@ function readFeeds(path: string): Feeds {
 }
 
 function main() {
+  if (process.argv.length === 3 && process.argv[2] === "--version") {
+    const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
+    console.log(version);
+    return;
+  }
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
@@ -86,5 +99,8 @@ try {
   main();
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
+  if (error instanceof Error && "code" in error && error.code === "ERR_PARSE_ARGS_UNKNOWN_OPTION") {
+    console.error("Run onnx-ts --help for usage.");
+  }
   process.exitCode = 1;
 }
