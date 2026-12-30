@@ -58,6 +58,20 @@ console.log([...logits.data]); // [1, -1, -2, 2]
 
 The same API works in a browser. Obtain model bytes with `await file.arrayBuffer()` or `await response.arrayBuffer()`. For a single prediction use `runModel(bytes, feeds)`. For repeated predictions, `createSession` validates the graph once and caches weights. Keep the model and external buffers unchanged for the life of the session.
 
+## Score records or Arrow batches
+
+With the classifier above, map the two columns to its `features` tensor in training order. Reuse the same function for records, an `arrow-typescript` table or each record batch in a stream.
+
+```ts
+import { createTableFeeds } from "onnx-typescript";
+
+const feeds = createTableFeeds(model, { columns: { features: ["weight", "price"] } });
+const rows = [{ price: 1, weight: 2 }, { price: 2, weight: 0 }];
+console.log([...session.run(feeds(rows)).label.data]); // [0n, 1n]
+```
+
+For a model with one input per feature, use `createTableFeeds(model)` to match columns by name. See [table inputs](FEATURES.md#table-inputs) for types and missing values.
+
 ## Model formats
 
 | Format | Read | Write |

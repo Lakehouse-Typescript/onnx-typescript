@@ -31,6 +31,14 @@ The session reads inline raw and typed weights, expands sparse initializers and 
 
 The CPU allocation guard is 134,217,728 elements per generated output. The default loop and scan limit is 10,000 iterations, configurable with `maxLoopIterations`. Nested graph and function calls have a depth limit of 64. Use process or worker isolation and resource limits appropriate for the source of a model.
 
+## Table inputs
+
+`createTableFeeds(model, options)` prepares dense vectors `[rows]` and matrices `[rows, width]` for either session backend. Match a column by the graph input name or supply an ordered list per input, such as `{ columns: { features: ["distance", "stops"] } }`. Inputs with default initializers keep their stored values.
+
+Pass records with own properties or an `arrow-typescript` table or record batch. The adapter reads only the selected vectors in row order. Match numbers, booleans and strings to the declared tensor types. Use `bigint` for full-width 64-bit IDs. Integer values supplied to floating-point tensors must be safe integers that the target precision can represent exactly. Convert dates, timestamps and decimals to the model's chosen units first.
+
+By default, supply a finite value for every numeric cell. Set `{ nulls: "nan" }` to pass `null` and `NaN` as floating-point NaNs to a graph with an imputer. Each input column remains required.
+
 ## Optional runtime
 
 `createRuntimeSession` accepts ONNX Runtime's JavaScript module and session options. It provides asynchronous inference on dense tensors, downloads device results when needed and waits for outstanding runs during release. The provider determines its supported operators and model versions. Use the TypeScript CPU backend for `bfloat16` feeds.
