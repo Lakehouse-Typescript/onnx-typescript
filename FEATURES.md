@@ -1,5 +1,9 @@
 # Compatibility
 
+[Project overview](README.md) · [Quick start](README.md#try-the-classifier) · [CLI](README.md#inspect-and-validate-a-file)
+
+[Graphs](#graphs) · [TypeScript CPU inference](#typescript-cpu-inference) · [Table inputs](#table-inputs) · [Optional runtime](#optional-runtime) · [Local reference results](#local-reference-results)
+
 ## Graphs
 
 The library uses the [ONNX 1.24.0 protobuf definitions](https://github.com/onnx/onnx/blob/v1.24.0/onnx/onnx-ml.proto) and 675 historical operator schema revisions. Validation covers IR versions 1 through 14, the standard domain through opset 29, and `ai.onnx.ml` through opset 5.

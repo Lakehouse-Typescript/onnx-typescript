@@ -24,6 +24,7 @@
   "bin": { "onnx-ts": "dist/cli.js" },
   "files": ["dist", "examples", "reference/README.md", "README.md", "FEATURES.md", "LICENSE", "NOTICE"],
   "scripts": {
+    "cli": "node dist/cli.js",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test test/*.test.mjs",

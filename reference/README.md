@@ -1,5 +1,7 @@
 # ONNX reference workflow
 
+[Project overview](../README.md) · [Quick start](../README.md#try-the-classifier) · [CLI](../README.md#inspect-and-validate-a-file) · [Features](../FEATURES.md)
+
 The checked-in `onnx-ml.proto` comes from the ONNX 1.24.0 Python distribution. The corresponding release supplies the operator history, example generator and reference vectors. The [IR specification](https://onnx.ai/onnx/repo-docs/IR.html) describes the graph rules.
 
 Use Python with ONNX 1.24.0 and NumPy installed. From the project root, run the following commands to regenerate the sources and example.

@@ -14,7 +14,7 @@ const usage = `Usage:
 
 Options:
   -h, --help  Show this help
-  --version   Print the package version
+  --version   Print the installed version
 
 Example:
   onnx-ts run examples/classifier.onnx examples/feeds.json --fetch logits

@@ -1,3 +1,5 @@
+// Run `npm run demo` from the repository root.
+
 import { readFile } from "node:fs/promises";
 import { createSession, decodeModel, inspectModel, Tensor } from "onnx-typescript";
 
