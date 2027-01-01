@@ -3,7 +3,7 @@ import type { Feeds, Outputs } from "./session.js";
 import { Tensor, decodeHalf, encodeHalf, type DataType, type TensorData } from "./tensor.js";
 import { checkModel } from "./validate.js";
 
-interface RuntimeTensor {
+export interface RuntimeTensor {
   readonly type: string;
   readonly dims: readonly number[];
   readonly data: TensorData;
@@ -11,7 +11,7 @@ interface RuntimeTensor {
   dispose?(): void;
 }
 
-interface BackendSession {
+export interface BackendSession {
   readonly inputNames: readonly string[];
   readonly outputNames: readonly string[];
   run(feeds: Readonly<Record<string, RuntimeTensor>>): Promise<Readonly<Record<string, RuntimeTensor>>>;

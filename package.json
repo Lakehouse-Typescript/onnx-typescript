@@ -2,6 +2,14 @@
   "name": "onnx-typescript",
   "version": "0.1.0",
   "description": "Inspect, validate and execute ONNX model graphs in TypeScript.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lakehouse-Typescript/onnx-typescript.git"
+  },
+  "homepage": "https://github.com/Lakehouse-Typescript/onnx-typescript#readme",
+  "bugs": {
+    "url": "https://github.com/Lakehouse-Typescript/onnx-typescript/issues"
+  },
   "license": "Apache-2.0",
   "type": "module",
   "engines": { "node": ">=20" },

@@ -2,7 +2,7 @@
 
 Inspect, validate and run [ONNX model graphs](https://onnx.ai/onnx/repo-docs/IR.html) in Node.js and browsers. The package includes a TypeScript CPU executor, a Node.js CLI and an adapter for ONNX Runtime.
 
-Node.js 20+ · ES modules · [Quick start](#try-the-classifier) · [CLI](#inspect-and-validate-a-file) · [Features and compatibility](https://github.com/Lakehouse-Typescript/onnx-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · ES modules · [Quick start](#try-the-classifier) · [Install from source](#install-from-source) · [CLI](#inspect-and-validate-a-file) · [Features and compatibility](https://github.com/Lakehouse-Typescript/onnx-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Try the classifier
 
@@ -106,6 +106,18 @@ try {
 } finally {
   await session.release();
 }
+```
+
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `onnx-ts` CLI.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+"$app/node_modules/.bin/onnx-ts" --version
 ```
 
 ## Development
