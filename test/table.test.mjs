@@ -104,3 +104,12 @@ test("leave graph inputs with a default initializer to the session", () => {
   assert.deepEqual(Object.keys(createTableFeeds(model)([{ x: 2 }])), ["x"]);
   assert.throws(() => createTableFeeds(model, { columns: { scale: ["other"] } }), /Unknown graph input/);
 });
+
+test("run-end encoded features keep the tensor's logical row count", () => {
+  const feeds = createTableFeeds(bytes, { columns: { features: ["weight", "price"] } });
+  const runs = { kind: "runEndEncoded", fields: [{ type: "int16", nullable: false }, { type: "int64" }] };
+  const batch = table([["price", "int32", [1, 2, 1]], ["weight", runs, [2n, 2n, 0n]]], 3);
+  assert.deepEqual(feeds(batch).features.data, Float32Array.of(2, 1, 2, 2, 0, 1));
+  runs.fields[1].type = { kind: "decimal", scale: 2 };
+  assert.throws(() => feeds(batch), /Unsupported Arrow type/);
+});

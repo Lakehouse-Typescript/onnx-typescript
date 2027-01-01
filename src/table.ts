@@ -19,6 +19,19 @@ export interface TableFeedOptions {
   nulls?: "error" | "nan";
 }
 
+// Vector.get() returns the value, even when several rows share one physical run.
+function scalarType(type: unknown): unknown {
+  let seen: Set<object> | undefined;
+  while (type && typeof type === "object" && "kind" in type && type.kind === "runEndEncoded") {
+    const fields = "fields" in type && type.fields;
+    if (!Array.isArray(fields) || fields.length !== 2 || fields[0]?.nullable !== false ||
+        !["int16", "int32", "int64"].includes(fields[0].type) || seen?.has(type)) return undefined;
+    (seen ??= new Set()).add(type);
+    type = fields[1]?.type;
+  }
+  return type;
+}
+
 const scalars = new Set([
   "null", "bool", "utf8", "largeUtf8", "utf8View", "float16", "float32", "float64",
   "int8", "uint8", "int16", "uint16", "int32", "uint32", "int64", "uint64",
@@ -53,7 +66,7 @@ function columnReader(input: TableInput) {
       const index = indices.get(name);
       if (index === undefined) { throw new TypeError(`Missing Arrow column "${name}".`); }
       // Decimal, time and date storage values need a user-selected scale or unit.
-      const type = table.schema.fields[index].type;
+      const type = scalarType(table.schema.fields[index].type);
       if (typeof type !== "string" || !scalars.has(type)) { throw new TypeError(`Unsupported Arrow type for "${name}".`); }
       const data = table.getChildAt(index);
       if (!data || data.length !== table.numRows || typeof data.get !== "function") {
