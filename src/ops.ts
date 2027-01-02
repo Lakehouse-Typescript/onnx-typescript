@@ -1,6 +1,7 @@
 import type { NodeProto } from "./generated/onnx-ml_pb.js";
 import type { Tensor } from "./tensor.js";
-import { Context, type Kernel } from "./ops/common.js";
+import { Context } from "./ops/common.js";
+import { createKernelRegistry } from "./ops/registry.js";
 import { elementwise } from "./ops/elementwise.js";
 import { layout } from "./ops/layout.js";
 import { indexing } from "./ops/indexing.js";
@@ -8,7 +9,7 @@ import { linalg } from "./ops/linalg.js";
 import { neural } from "./neural.js";
 import { reductions } from "./ops/reduce.js";
 
-const kernels = new Map<string, Kernel>(Object.entries({ ...elementwise, ...layout, ...indexing, ...linalg, ...reductions, ...neural }));
+const kernels = createKernelRegistry(elementwise, layout, indexing, linalg, reductions, neural);
 
 export const supportedOperators: readonly string[] = Object.freeze([...kernels.keys()].sort());
 

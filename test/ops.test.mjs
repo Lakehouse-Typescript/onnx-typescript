@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { AttributeProto, NodeProto } from "onnx-typescript/proto";
 import { executeOperator, supportedOperators } from "../dist/ops.js";
+import { createKernelRegistry } from "../dist/ops/registry.js";
 import { Tensor, tensorToProto } from "../dist/tensor.js";
 
 function run(opType, inputs, attrs = {}, version = 18, outputs = 1) {
@@ -240,4 +241,11 @@ test("dense projections preserve reduction order over dynamic batches, row biase
   assert.deepEqual(op("Gemm", [x, weights, f([2, 7], [2, 1])]), f([6, 7, 17, 18], [2, 2]));
   assert.throws(() => op("Gemm", [x, weights, f([1, 2, 3])]), /broadcast/);
   assert.throws(() => op("MatMul", [f([], [20000, 0]), f([], [0, 20000])]), /Output exceeds/);
+});
+
+test("operator families cannot silently replace a registered kernel", () => {
+  const first = () => [];
+  const second = () => [];
+  assert.equal(createKernelRegistry({ Add: first }, { Sub: second }).get("Add"), first);
+  assert.throws(() => createKernelRegistry({ Add: first }, { Add: second }), /Duplicate operator kernel: Add/);
 });

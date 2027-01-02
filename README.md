@@ -1,4 +1,4 @@
-# ONNX TypeScript
+# ONNX TypeScript - Validate and run ONNX models in Node.js and browsers
 
 Inspect, validate and run [ONNX model graphs](https://onnx.ai/onnx/repo-docs/IR.html) in Node.js and browsers. The package includes a TypeScript CPU executor, a Node.js CLI and an adapter for ONNX Runtime.
 
